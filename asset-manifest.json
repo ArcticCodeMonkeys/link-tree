@@ -1,7 +1,7 @@
 {
   "files": {
     "main.css": "/link-tree/static/css/main.85eba0e6.css",
-    "main.js": "/link-tree/static/js/main.1f81a8ea.js",
+    "main.js": "/link-tree/static/js/main.77b51b76.js",
     "static/media/SwipeBitesDemo.mp4": "/link-tree/static/media/SwipeBitesDemo.33715825498a7a953de8.mp4",
     "static/media/HallowcrestWikiDemo.mp4": "/link-tree/static/media/HallowcrestWikiDemo.9432e9812fc97bb9f540.mp4",
     "static/media/TheatreDemo.mp4": "/link-tree/static/media/TheatreDemo.ae2788efb4294f63e059.mp4",
@@ -10,10 +10,10 @@
     "static/media/portrait.webp": "/link-tree/static/media/portrait.77aec28da4d0214c1178.webp",
     "index.html": "/link-tree/index.html",
     "main.85eba0e6.css.map": "/link-tree/static/css/main.85eba0e6.css.map",
-    "main.1f81a8ea.js.map": "/link-tree/static/js/main.1f81a8ea.js.map"
+    "main.77b51b76.js.map": "/link-tree/static/js/main.77b51b76.js.map"
   },
   "entrypoints": [
     "static/css/main.85eba0e6.css",
-    "static/js/main.1f81a8ea.js"
+    "static/js/main.77b51b76.js"
   ]
 }
