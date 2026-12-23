@@ -1,47 +1,155 @@
-import React, { useEffect, useRef } from "react";
-import { faGithub, faLinkedin } from "@fortawesome/free-brands-svg-icons";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import React, { useEffect, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import "./App.css";
-import profileImage from "./assets/profile.jpg";
+import portrait from "./assets/portrait.webp";
 import theatreDemo from "./assets/TheatreDemo.mp4";
 import wikiDemo from "./assets/HallowcrestWikiDemo.mp4";
 import pyGuideDemo from "./assets/PyGuideAIDemo.mp4";
+import swipeBitesDemo from "./assets/SwipeBitesDemo.mp4";
 import resume from "./assets/Resume.pdf";
 
 const projects = [
   {
-    number: "01",
+    title: "SwipeBites",
+    summary: "Swipe on restaurants until the whole group agrees",
+    video: swipeBitesDemo,
+    startAt: 72, // open on the swiping; the profile setup before it is still scrubbable
+    stack: "Kotlin, Compose Multiplatform, Ktor, WebSockets, Supabase",
+    description: [
+      "Friends join a lobby, set their dietary restrictions, and swipe through restaurants in Kitchener-Waterloo. When everyone says yes to the same place, it's a match.",
+      "I built it with three other Waterloo students. My parts were the live group sessions, Google sign-in, profiles and location.",
+    ],
+    links: [["SwipeBites on GitHub", "https://github.com/ArcticCodeMonkeys/SwipeBites"]],
+  },
+  {
     title: "Theatre",
-    eyebrow: "Collaborative virtual tabletop",
+    summary: "An online table for Ruin, the role-playing game I designed",
     video: theatreDemo,
-    tags: ["TypeScript", "Socket.IO", "SQL.js", "Architecture"],
-    description: "Theatre is an open-source, browser-based virtual tabletop for Ruin, built as a TypeScript monorepo with a React client, Express and Socket.IO server, and shared rules engine. It combines layered tactical maps, character sheets, image libraries, chat, live presence, targeting geometry, and reaction prompts in one system. A server-authoritative data layer persists users, sheets, images, map state, and messages, while Google OAuth and per-user ownership support multiplayer sessions. The architecture is designed for shared state, session recovery, and consistent rule processing across connected clients.",
+    stack: "TypeScript, React, Express, Socket.IO, SQL.js",
+    description: [
+      "Everyone shares one map, where you move tokens and aim spells on the grid. When you get attacked, the game stops and asks how you want to react.",
+      "The server owns the game state, so players can't drift out of sync.",
+    ],
+    links: [["Theatre on GitHub", "https://github.com/ArcticCodeMonkeys/Theatre"]],
   },
   {
-    number: "02",
     title: "Hallowcrest Wiki",
-    eyebrow: "A living campaign archive",
+    summary: "A campaign wiki that hides its own spoilers",
     video: wikiDemo,
-    tags: ["Python", "Quartz", "Content pipeline", "Automation"],
-    description: "Hallowcrest is a linked campaign knowledge base for a fantasy tabletop world, organizing factions, locations, people, items, history, and plot material into a player-facing wiki. The vault is edited in Obsidian and supported by a publishing workflow that deploys only entries marked for release. A censoring tool keeps unrevealed information private, turning a large world-building archive into a controlled, maintainable content pipeline.",
+    stack: "Python, Obsidian, Quartz",
+    description: [
+      "Hallowcrest is a fantasy tabletop world with its own factions, cities, people and history. The notes live in Obsidian, and players read them as a linked website.",
+      "Only entries marked for release get published. Inside those, a censoring tool blocks out whatever the players haven't discovered yet.",
+    ],
+    links: [["Read the wiki", "https://arcticcodemonkeys.github.io/Hallowcrest-Wiki/"]],
   },
   {
-    number: "03",
     title: "PyGuide AI",
-    eyebrow: "Learn Python by doing",
+    summary: "Python practice with a tutor that gives hints",
     video: pyGuideDemo,
-    tags: ["JavaScript", "OpenAI API", "Judge0", "JSON"],
-    description: "PyGuide.ai is an interactive Python learning platform that combines gamified progression with practical programming challenges. It delivers custom questions and built-in test cases across fundamentals and data structures, runs code through a Judge0-powered IDE, and uses an OpenAI assistant to provide contextual hints without taking the problem away from the learner. Achievements, badges, leaderboards, and unlockable PyGuides turn a structured exercise system into a motivating learning loop.",
+    stack: "JavaScript, OpenAI API, Judge0",
+    description: [
+      "Pick a question, write your answer in the browser, and run it against test cases. If you're stuck, ask the chatbot for a hint.",
+      "Solving questions earns points toward new levels, and levels unlock new guides. One of them is a goose.",
+    ],
+    links: [["PyGuide on GitHub", "https://github.com/ArcticCodeMonkeys/PyGuide.ai"]],
   },
 ];
 
+const jobs = [
+  {
+    company: "Digital Extremes",
+    role: "Gameplay Programmer (Co-op)",
+    dates: "Starting Jan 2027",
+    points: ["I'm joining for a four-month co-op, January to April 2027."],
+  },
+  {
+    company: "CIBC",
+    role: "Backend Developer",
+    dates: "Sep 2025 – May 2026",
+    points: [
+      "Built a store-and-forward system for payment APIs that serve millions of clients. It saves requests to a PostgreSQL queue and replays them, at up to 600 transactions per second.",
+      "Wrote Go libraries that internal payment services use for retries, failover, throttling and async work.",
+      "Made the stress tests, mock clients and monitoring used to find slow spots and check behaviour under traffic spikes.",
+    ],
+  },
+  {
+    company: "Tuq",
+    role: "Software Developer",
+    dates: "Jan 2025 – May 2025",
+    points: [
+      "Built configurable forms, question flows and subscription management for a pharmacy platform.",
+      "Added an AI chatbot to a mental wellness app on iOS and Android, with chat history, voice input and text-to-speech.",
+    ],
+  },
+  {
+    company: "Electrolux",
+    role: "Sales & Marketing Data Engineer",
+    dates: "Jun 2024 – Aug 2024",
+    points: [
+      "Automated a product email campaign: Python filled in each email from a database, and a VBA script sent them out by the thousand.",
+    ],
+  },
+];
 
-function ProjectVideo({ src, title }) {
+const skills = [
+  ["Languages", "Go, C, C++, C#, Java, Python, TypeScript, JavaScript, Kotlin, SQL, Bash"],
+  ["Frameworks and backend", "React, Node.js, Ktor, REST, WebSockets, OAuth2, JWT"],
+  ["Data and infrastructure", "PostgreSQL, SQLite, Supabase, Docker, OpenShift, Splunk"],
+];
+
+function ThemeToggle() {
+  const [theme, setTheme] = useState(document.documentElement.dataset.theme);
+  const next = theme === "dark" ? "light" : "dark";
+
+  const toggle = (event) => {
+    const apply = () => {
+      document.documentElement.dataset.theme = next;
+      try {
+        localStorage.setItem("theme", next);
+      } catch {
+        // Storage can be blocked; the toggle still works for this visit.
+      }
+      flushSync(() => setTheme(next));
+    };
+
+    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (!document.startViewTransition || still) {
+      apply();
+      return;
+    }
+
+    // The new theme opens as a circle from the button.
+    const box = event.currentTarget.getBoundingClientRect();
+    const x = box.left + box.width / 2;
+    const y = box.top + box.height / 2;
+    const radius = Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y));
+    document.startViewTransition(apply).ready.then(() => {
+      document.documentElement.animate(
+        { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${radius}px at ${x}px ${y}px)`] },
+        { duration: 550, easing: "ease-in-out", pseudoElement: "::view-transition-new(root)" }
+      );
+    }).catch(() => {});
+  };
+
+  return (
+    <button className="theme-toggle" type="button" onClick={toggle} aria-label={`Switch to ${next} mode`} title={`Switch to ${next} mode`}>
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        {theme === "dark"
+          ? <><circle cx="12" cy="12" r="4.5" /><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" /></>
+          : <path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z" />}
+      </svg>
+    </button>
+  );
+}
+
+function ProjectVideo({ src, title, startAt = 0 }) {
   const videoRef = useRef(null);
 
   useEffect(() => {
     const video = videoRef.current;
     if (!video) return undefined;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return undefined;
 
     const observer = new IntersectionObserver(
       ([entry]) => {
@@ -58,35 +166,87 @@ function ProjectVideo({ src, title }) {
   }, []);
 
   return (
-    <div className="video-frame">
-      <video ref={videoRef} src={src} muted loop playsInline preload="metadata" aria-label={`${title} demo`} />
-    </div>
+    <video ref={videoRef} src={src} controls muted loop playsInline preload="metadata" onLoadedMetadata={(event) => { event.currentTarget.currentTime = startAt; }} aria-label={`${title} demo`} />
   );
 }
 
 function App() {
   return (
-    <main>
-      <nav className="nav shell">
-        <a className="wordmark" href="#top" aria-label="Carter Reid home"><span>CR</span> / portfolio</a>
-        <div className="nav-links"><a href="#work">Selected work</a><a href="#experience">Experience</a><a href="#about">About</a><details className="contact-menu"><summary className="nav-contact">Let&apos;s talk <span aria-hidden="true">⌄</span></summary><div className="contact-dropdown"><a href="mailto:carterreid11@gmail.com"><strong>Personal Email</strong><span>carterreid11@gmail.com</span></a><a href="mailto:cereid@uwaterloo.ca"><strong>University Email</strong><span>cereid@uwaterloo.ca</span></a><a href="https://www.linkedin.com/in/carter-reid-a98443254/" target="_blank" rel="noreferrer"><strong>LinkedIn</strong><span>Open profile ↗</span></a><a href="tel:+16139156675"><strong>Phone Number</strong><span>(613) 915 6675</span></a></div></details></div>
-      </nav>
+    <>
+      <header className="nav shell">
+        <nav>
+          <a href="#projects">Projects</a>
+          <a href="#experience">Experience</a>
+          <a href="#contact">Contact</a>
+        </nav>
+        <ThemeToggle />
+      </header>
 
-      <section className="hero shell" id="top">
-        <div className="hero-copy reveal"><p className="kicker"><span className="status-dot" /> Backend developer / systems thinker</p><h1>Creative ideas.<br /><em>Serious systems.</em></h1><p className="hero-intro">I&apos;m Carter, a backend developer focused on networking, security, databases, and architecture design. I build the reliable systems that let ambitious products feel effortless to use.</p><a className="text-link" href="#work">Explore the work <span aria-hidden="true">↓</span></a></div>
-        <div className="hero-portrait reveal"><div className="portrait-ring"><img src={profileImage} alt="Carter Reid" /></div><p>Based in Waterloo, CA</p></div>
-      </section>
+      <main>
+        <section className="hero shell" id="top">
+          <h1><span>Carter</span> <span>Reid</span></h1>
+          <img src={portrait} alt="Carter, with brown hair, in a black quarter-zip" width="1100" height="1318" />
+          <div className="hero-lead">
+            <p>I built payment backends at CIBC. Next up: gameplay at Digital Extremes.</p>
+            <a className="button" href="#projects">Watch the project demos</a>
+          </div>
+          <div className="hero-more">
+            <p>I study computer science at the University of Waterloo. On my own time I design a tabletop role-playing game called Ruin and build the software to play it online.</p>
+            <a className="link" href={resume} download="Resume_Carter.pdf">Download my resume (PDF)</a>
+          </div>
+        </section>
 
-      <section className="work shell" id="work"><div className="section-heading"><p className="kicker">Systems, products, and experiments</p><h2>Selected work</h2></div>
-        <div className="project-list">{projects.map((project) => <article className="project reveal" key={project.title}><div className="project-meta"><span className="project-number">{project.number}</span><div><p className="kicker">{project.eyebrow}</p><h3>{project.title}</h3><p className="project-description">{project.description}</p><div className="tags">{project.tags.map((tag) => <span key={tag}>{tag}</span>)}</div></div></div><ProjectVideo src={project.video} title={project.title} /></article>)}</div>
-      </section>
+        <section className="section shell" id="projects">
+          <h2>Projects</h2>
+          {projects.map((project) => (
+            <article className="project" key={project.title}>
+              <div className="project-text">
+                <h3>{project.title}</h3>
+                <p className="summary">{project.summary}</p>
+                {project.description.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
+                <p className="quiet">{project.stack}</p>
+                <p className="project-links">
+                  {project.links.map(([label, url]) => <a href={url} key={url} target="_blank" rel="noreferrer">{label}</a>)}
+                </p>
+              </div>
+              <ProjectVideo src={project.video} title={project.title} startAt={project.startAt} />
+            </article>
+          ))}
+        </section>
 
-      <section className="experience shell" id="experience"><div className="section-heading"><p className="kicker">Where I&apos;ve put the work into practice</p><h2>Experience</h2></div><div className="experience-list"><article className="experience-item"><div className="experience-date">2025 — 2026</div><div><h3>Backend Developer <span>/ CIBC</span></h3><p>Designed reusable Go backend libraries and API infrastructure running in Docker and OpenShift for secure internal payment services. Built networking frameworks for concurrency, asynchronous processing, retries, failover, throttling, and distributed service communication.</p><p>Developed a Store and Forward system supporting millions of clients and traffic up to 600 TPS, using persistent queues and replay mechanisms with Azure-hosted PostgreSQL, OAuth2, and JWT validation. Created stress-testing, mock-client, and observability tooling to improve latency, throughput, CPU efficiency, and reliability under traffic spikes.</p></div></article><article className="experience-item"><div className="experience-date">2025</div><div><h3>Software Developer <span>/ Tuq</span></h3><p>Developed configurable forms, question flows, and subscription management for a pharmacy platform. Integrated an AI chatbot into a mobile mental-wellness app with contextual history, voice recognition, and text-to-speech, while building reusable React components across six concurrent projects.</p></div></article><article className="experience-item"><div className="experience-date">2024</div><div><h3>Sales Marketing Coordinator <span>/ Electrolux</span></h3><p>Built Python and Pandas automation to populate product emails from database data, plus VBA tooling to send thousands of personalized messages across a large campaign.</p></div></article></div></section>
+        <section className="section shell" id="experience">
+          <h2>Experience</h2>
+          {jobs.map((job) => (
+            <article className="row" key={job.company}>
+              <div>
+                <h3>{job.company}</h3>
+                <p className="quiet">{job.role}<br />{job.dates}</p>
+              </div>
+              <ul>{job.points.map((point) => <li key={point}>{point}</li>)}</ul>
+            </article>
+          ))}
+          <article className="row">
+            <h3>What I work with</h3>
+            <dl>
+              {skills.map(([group, items]) => <div key={group}><dt>{group}</dt><dd>{items}</dd></div>)}
+            </dl>
+          </article>
+        </section>
+      </main>
 
-      <section className="about shell" id="about"><div><p className="kicker">A little context</p><h2>Architecture with<br /><em>room for imagination.</em></h2></div><div className="about-copy"><p>I enjoy the boundary between creative products and serious engineering: designing the APIs, data models, networking layers, and security controls that make an idea dependable at scale.</p><p>My experience spans Go, C, C++, C#, Java, Python, SQL, Bash, Node.js, PostgreSQL, Docker, OpenShift, WebSockets, OAuth2, JWT, distributed systems, asynchronous processing, observability, and load testing.</p><p>Whether I&apos;m building a multiplayer game system or automating a real business workflow, I care about clear boundaries, resilient state, and architecture that can grow without losing its character.</p><div className="social-links"><a href="https://www.linkedin.com/in/carter-reid-a98443254/" target="_blank" rel="noreferrer"><FontAwesomeIcon icon={faLinkedin} /> LinkedIn <span>↗</span></a><a href="https://github.com/ArcticCodeMonkeys" target="_blank" rel="noreferrer"><FontAwesomeIcon icon={faGithub} /> GitHub <span>↗</span></a><a href={resume} download="Resume_Carter.pdf">Download resume <span>↓</span></a></div></div></section>
-
-      <footer className="footer shell"><span>© 2026 Carter Reid</span><span>Built with curiosity <b>✦</b></span></footer>
-    </main>
+      <footer className="contact" id="contact">
+        <div className="shell">
+          <h2>Contact</h2>
+          <a className="email" href="mailto:carterreid11@gmail.com">carterreid11@gmail.com</a>
+          <ul>
+            <li><a href="mailto:cereid@uwaterloo.ca">cereid@uwaterloo.ca</a></li>
+            <li><a href="tel:+16139156675">(613) 915-6675</a></li>
+            <li><a href="https://www.linkedin.com/in/carter-reid-a98443254/" target="_blank" rel="noreferrer">LinkedIn</a></li>
+            <li><a href="https://github.com/ArcticCodeMonkeys" target="_blank" rel="noreferrer">GitHub</a></li>
+          </ul>
+        </div>
+      </footer>
+    </>
   );
 }
 

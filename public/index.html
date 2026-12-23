@@ -3,7 +3,18 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Personal Website</title>
+    <title>Carter Reid, software developer</title>
+    <meta name="description" content="Carter Reid is a computer science student at the University of Waterloo who has built payment backends at CIBC and is joining Digital Extremes as a gameplay programmer. Project demos, work experience and contact details.">
+    <meta name="color-scheme" content="light dark">
+    <script>
+      // Set the theme before first paint so the page doesn't flash.
+      (function () {
+        var saved;
+        try { saved = localStorage.getItem("theme"); } catch (e) {}
+        var dark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+        document.documentElement.dataset.theme = saved === "dark" || saved === "light" ? saved : dark ? "dark" : "light";
+      })();
+    </script>
 </head>
 <body>
 <div id="root"></div>

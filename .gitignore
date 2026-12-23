@@ -5,3 +5,5 @@ build/
 .env
 .env.*
 !.env.example
+# Uncut recording: shows a Downloads folder. The site uses SwipeBitesDemo.mp4.
+src/assets/SwipeBites demo.mp4
