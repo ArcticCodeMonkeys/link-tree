@@ -41,7 +41,7 @@ const projects = [
       "Hallowcrest is a fantasy tabletop world with its own factions, cities, people and history. The notes live in Obsidian, and players read them as a linked website.",
       "Only entries marked for release get published. Inside those, a censoring tool blocks out whatever the players haven't discovered yet.",
     ],
-    links: [["Read the wiki", "https://arcticcodemonkeys.github.io/Hallowcrest-Wiki/"]],
+    links: [["Read the wiki", "https://arcticcodemonkeys.github.io/Hallowcrest-Wiki/Locations/Cities/Hallowcrest"]],
   },
   {
     title: "PyGuide AI",
